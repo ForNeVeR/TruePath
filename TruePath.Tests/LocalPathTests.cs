@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024-2026 TruePath contributors <friedrich@fornever.me>
+// SPDX-FileCopyrightText: 2024-2026 TruePath contributors <https://github.com/ForNeVeR/TruePath>
 //
 // SPDX-License-Identifier: MIT
 
