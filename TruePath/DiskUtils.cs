@@ -29,9 +29,19 @@ internal static class DiskUtils
     /// </summary>
     /// <param name="path">The path to check.</param>
     /// <returns><see langword="true"/> if the specified path is a junction; otherwise, <see langword="false"/>.</returns>
-    public static bool IsJunction(string path)
+        public static bool IsJunction(string path)
     {
-        return TryGetReparseTag(path) == PInvoke.IO_REPARSE_TAG_MOUNT_POINT;
+        return TryGetReparseTag(path) == PInvoke.IO_REPARSE_TAG_MOUNT_POINT && !IsVolumeMountPoint(path);
+    }
+
+    /// <summary>
+    /// Determines whether the specified path is a folder with a volume mounted on it.
+    /// </summary>
+    public static bool IsVolumeMountPoint(string path)
+    {
+        return TryGetReparseTag(path) == PInvoke.IO_REPARSE_TAG_MOUNT_POINT
+            && TryGetMountPointTarget(path) is { } target
+            && IsVolumeTarget(target);
     }
 
     /// <summary>
