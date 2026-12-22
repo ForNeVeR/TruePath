@@ -10,6 +10,14 @@ namespace TruePath.Tests;
 
 public class DiskUtilsTests
 {
+    [Theory]
+    [InlineData(@"\??\Volume{01234567-89ab-cdef-0123-456789abcdef}\", true)]
+    [InlineData(@"\??\C:\Some\Dir", false)]
+    public void IsVolumeTarget_DetectsMountedDrives(string target, bool expected)
+    {
+        Assert.Equal(expected, DiskUtils.IsVolumeTarget(target));
+    }
+
     [Fact]
     public void DiskUtils_PassBackPath_ReturnCanonicalPath()
     {
