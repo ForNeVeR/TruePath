@@ -82,6 +82,49 @@ internal static class DiskUtils
         return info.ReparseTag;
     }
 
+    [SuppressMessage("Interoperability", "CA1416", Justification = WindowsOnlyJustification)]
+    private static unsafe string? TryGetMountPointTarget(string path)
+    {
+        using SafeFileHandle handle = PInvoke.CreateFile(
+            path,
+            (uint)FILE_ACCESS_RIGHTS.FILE_READ_ATTRIBUTES,
+            FILE_SHARE_MODE.FILE_SHARE_READ,
+            null,
+            FILE_CREATION_DISPOSITION.OPEN_EXISTING,
+            FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_OPEN_REPARSE_POINT);
+
+        if (handle.IsInvalid)
+        {
+            return null;
+        }
+
+        var buffer = new byte[16 * 1024]; // largest possible answer
+        uint size = 0;
+        bool success;
+        fixed (byte* output = buffer)
+        {
+            success = PInvoke.DeviceIoControl(
+                new Windows.Win32.Foundation.HANDLE(handle.DangerousGetHandle()),
+                PInvoke.FSCTL_GET_REPARSE_POINT,
+                null, 0,
+                output, (uint)buffer.Length,
+                &size,
+                null);
+        }
+
+        if (!success || size < 16)
+        {
+            return null;
+        }
+
+        // Bytes 8-11 say where the destination text is and how long it is.
+        int start = 16 + BitConverter.ToUInt16(buffer, 8);
+        int length = BitConverter.ToUInt16(buffer, 10);
+        return start + length <= size
+            ? System.Text.Encoding.Unicode.GetString(buffer, start, length)
+            : null;
+    }
+
     /// <summary>
     /// Gets the real (absolute) path of the specified <paramref name="path"/> depending on the operating system.
     /// </summary>
