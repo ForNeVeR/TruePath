@@ -35,6 +35,12 @@ internal static class DiskUtils
     }
 
     /// <summary>
+    /// Checks whether a mount point target is a volume, not a directory.
+    /// </summary>
+    internal static bool IsVolumeTarget(string substituteName) =>
+        substituteName.StartsWith(@"\??\Volume{", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Tries to get the reparse tag for the specified path.
     /// </summary>
     /// <param name="path">The path to check.</param>
