@@ -262,9 +262,14 @@ public readonly struct AbsolutePath : IEquatable<AbsolutePath>, IComparable<Abso
             return FileEntryKind.File;
         }
 
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && attributes.HasFlag(FileAttributes.ReparsePoint))
         {
-            if (attributes.HasFlag(FileAttributes.ReparsePoint) && DiskUtils.IsJunction(Value))
+            if (DiskUtils.IsVolumeMountPoint(Value))
+            {
+                return FileEntryKind.Directory;
+            }
+
+            if (DiskUtils.IsJunction(Value))
             {
                 return FileEntryKind.Junction;
             }
